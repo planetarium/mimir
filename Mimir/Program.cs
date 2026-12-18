@@ -133,6 +133,7 @@ builder.Services.AddHangfireServices(hangfireOption);
 // State recovery service
 builder.Services.AddScoped<IStateRecoveryService, StateRecoveryService>();
 builder.Services.AddCors();
+builder.Services.AddMimirResponseCompression();
 builder.Services.AddHttpClient();
 builder
     .Services.AddGraphQLServer()
@@ -213,6 +214,9 @@ builder.Services.AddHttpClient<IWncgPriceService, WncgPriceService>(client =>
 });
 
 var app = builder.Build();
+
+// First, so every response below (GraphQL, health check, dashboard) can be compressed.
+app.UseResponseCompression();
 
 // Hangfire dashboard
 app.UseHangfireDashboard(
