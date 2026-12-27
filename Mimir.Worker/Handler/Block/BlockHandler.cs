@@ -78,10 +78,15 @@ public class BlockHandler(
                         foreach (var transaction in block.Transactions)
                         {
                             var transactionModel = transaction.ToTransactionModel();
-                            var extractedActionValues = ActionParser.ExtractActionValue(
-                                transactionModel.Actions[0].Raw
-                            );
-                            await dbService.UpsertActionTypeAsync(extractedActionValues.TypeId);
+                            // The chain accepts transactions without any action.
+                            ExtractedActionValues? extractedActionValues = null;
+                            if (transactionModel.Actions.Count > 0)
+                            {
+                                extractedActionValues = ActionParser.ExtractActionValue(
+                                    transactionModel.Actions[0].Raw
+                                );
+                                await dbService.UpsertActionTypeAsync(extractedActionValues.TypeId);
+                            }
 
                             var transactionDocument = new TransactionDocument(
                                 blockModel.Index,
